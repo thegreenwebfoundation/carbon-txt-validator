@@ -327,7 +327,6 @@ source = { editable = "." }
 dependencies = [
     { name = "dnspython" },
     { name = "httpx" },
-    { name = "jsonschema", extra = ["format-nongpl"] },
     { name = "pluggy" },
     { name = "pydantic-extra-types" },
     { name = "rich" },
@@ -351,7 +350,7 @@ all = [
     { name = "django-structlog" },
     { name = "granian" },
     { name = "json-source-map" },
-    { name = "jsonschema" },
+    { name = "jsonschema", extra = ["format-nongpl"] },
     { name = "mistletoe" },
     { name = "python-frontmatter" },
     { name = "sentry-sdk", extra = ["django"] },
@@ -361,7 +360,7 @@ csrd = [
 ]
 dist = [
     { name = "json-source-map" },
-    { name = "jsonschema" },
+    { name = "jsonschema", extra = ["format-nongpl"] },
 ]
 web = [
     { name = "django" },
@@ -408,8 +407,7 @@ requires-dist = [
     { name = "granian", marker = "extra == 'web'", specifier = ">=2.8.1" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "json-source-map", marker = "extra == 'dist'", specifier = ">=1.0.5" },
-    { name = "jsonschema", marker = "extra == 'dist'", specifier = ">=4.26.0" },
-    { name = "jsonschema", extras = ["format-nongpl"], specifier = ">=4.26.0" },
+    { name = "jsonschema", extras = ["format-nongpl"], marker = "extra == 'dist'", specifier = ">=4.26.0" },
     { name = "mistletoe", marker = "extra == 'ai-model-cards'", specifier = ">=1.6.0" },
     { name = "pluggy", specifier = ">=1.6.0" },
     { name = "pydantic-extra-types", specifier = ">=2.11.1" },

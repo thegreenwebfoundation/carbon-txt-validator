@@ -1,6 +1,6 @@
 [project]
 name = "carbon-txt"
-version = "0.0.32"
+version = "0.0.33"
 description = "A command line tool containing a validator for carbon.txt files, by the Green Web Foundation"
 authors = [
     { name = "Chris Adams" },
@@ -15,7 +15,6 @@ classifiers = ["License :: OSI Approved :: Apache Software License"]
 dependencies = [
     "dnspython>=2.8.0",
     "httpx>=0.28.1",
-    "jsonschema[format-nongpl]>=4.26.0",
     "pluggy>=1.6.0",
     "pydantic-extra-types>=2.11.1",
     "rich>=15.0.0",
@@ -46,7 +45,7 @@ ai_model_cards = [
 
 dist = [
   "json-source-map>=1.0.5",
-  "jsonschema>=4.26.0"
+  "jsonschema[format-nongpl]>=4.26.0",
 ]
 
 all = ["carbon-txt[csrd,web,ai_model_cards,dist]"]
