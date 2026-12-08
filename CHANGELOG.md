@@ -10,6 +10,11 @@ Fixed, Changed, Added, Removed, Fixed, Security
 
 ## Unreleased
 
+## [0.0.33]
+
+### Fixed
+ - json-schema dependencies now correctly marked as optional in the "dist" group.
+
 ## [0.0.32]
 
 ### Added
