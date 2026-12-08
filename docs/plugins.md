@@ -65,7 +65,7 @@ The [source code for the plugin](https://github.com/thegreenwebfoundation/carbon
 
 ### `carbon-txt-greenweb-dist` - the 'Green Web DIST' plugin
 
-The DIST model card plugin for the carbon.txt validator is bundled with the validator, but **requires the `[dist]` extra** to be installed:
+The DIST plugin for the carbon.txt validator is bundled with the validator, but **requires the `[dist]` extra** to be installed:
 
 ```shell
 pip install "carbon-txt[dist]"

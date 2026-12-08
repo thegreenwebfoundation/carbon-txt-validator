@@ -1,0 +1,21 @@
+{
+  "measurements": [
+    {
+      "key": "servers",
+      "value": 186,
+      "unit": "kgCO2e"
+    },
+    {
+      "key": "electricity",
+      "value": 0
+    },
+    {
+      "key": "network transfer",
+      "value": 0
+    },
+    {
+      "key": "AI models",
+      "value": 116
+    }
+  ]
+}

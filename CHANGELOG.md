@@ -10,6 +10,11 @@ Fixed, Changed, Added, Removed, Fixed, Security
 
 ## Unreleased
 
+## [0.0.32]
+
+### Added
+ - DIST file parser plugin for 'measurement-data' disclosures in DIST json (https://dist.greenweb.org) format
+
 ## [0.0.31]
 
 ### Security
