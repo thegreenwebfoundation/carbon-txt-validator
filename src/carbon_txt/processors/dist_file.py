@@ -1,8 +1,8 @@
 import datetime
-import httpx
 import json
 import logging
 
+import httpx
 from pydantic import BaseModel
 from structlog import get_logger
 
@@ -12,16 +12,19 @@ from ..http_client import HTTPClient
 logger = get_logger()
 
 try:
-    import jsonschema
     import json_source_map as jsm
+    import jsonschema
+
     OPTIONAL_DEPENDENCIES_AVAILABLE = True
 except ImportError:
     jsonschema = None
     jsm = None
     OPTIONAL_DEPENDENCIES_AVAILABLE = False
 
+
 class OptionalDependenciesNotInstalledError(ImportError):
     """Raised when the dist optional dependencies are not installed"""
+
 
 def _require_optional_dependencies():
     """Check the optional dependencies are installed, and if not raise a helpful error message."""
@@ -30,6 +33,7 @@ def _require_optional_dependencies():
             "The DIST file processor requires the 'dist' extra to be installed. "
             "Install it with: uv pip install 'carbon-txt[dist]'"
         )
+
 
 def log_safely(log_message: str, logs: list | None, level=logging.INFO):
     """
@@ -40,7 +44,7 @@ def log_safely(log_message: str, logs: list | None, level=logging.INFO):
         logs.append(log_message)
 
 
-DIST_SCHEMAS_PREFIX="https://dist.greenweb.org/schema/dist/"
+DIST_SCHEMAS_PREFIX = "https://dist.greenweb.org/schema/dist/"
 
 
 class DataPoint(BaseModel):
@@ -52,6 +56,8 @@ class DataPoint(BaseModel):
     file: str
     start_date: datetime.date
     end_date: datetime.date
+    notes: str | None
+
 
 class GreenwebDISTFileProcessor:
     def __init__(
@@ -76,14 +82,14 @@ class GreenwebDISTFileProcessor:
         measurements for the 'carbon' impact dimension, if present, as datapoints.
         """
 
-        impacts : list[DataPoint | NoMatchingDatapointsError] = []
+        impacts: list[DataPoint | NoMatchingDatapointsError] = []
 
         # Fetch and parse the DIST file.
         try:
             response = self.http_client.get(self.file_url, follow_redirects=True)
             response.raise_for_status()
             dist_json = json.loads(response.text)
-            source_map = jsm.calculate(response.text) # type: ignore
+            source_map = jsm.calculate(response.text)  # type: ignore
         except (httpx.ConnectError, httpx.HTTPStatusError, json.JSONDecodeError) as e:
             # The file is not reachable, or is not in JSON format.
             log_safely(
@@ -92,11 +98,10 @@ class GreenwebDISTFileProcessor:
             )
             return impacts
 
-
         # Fetch and parse the referenced schema.
         schema_url = dist_json.get("$schema")
         if not schema_url or not schema_url.startswith(DIST_SCHEMAS_PREFIX):
-            #The file is JSON but either does not reference a schema, or references a schema that is not an official DIST schema.
+            # The file is JSON but either does not reference a schema, or references a schema that is not an official DIST schema.
 
             log_safely(
                 f"Could not parse document at {self.file_url} as a DIST file: File is valid JSON, but $schema does not reference a valid DIST schema.",
@@ -115,11 +120,14 @@ class GreenwebDISTFileProcessor:
             )
             return impacts
 
-
         # Validate the json data agains the referenced schema.
         try:
-            jsonschema.validate(dist_json, schema) # type: ignore
-        except jsonschema.ValidationError as e: #type: ignore
+            jsonschema.validate(  # type: ignore
+                instance=dist_json,
+                schema=schema,
+                format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER,  # type: ignore
+            )
+        except jsonschema.ValidationError as e:  # type: ignore
             # The JSON data does not validate against the referenced schema.
             log_safely(
                 f"Could not parse document at {self.file_url} as a DIST file - File does not conform to DIST schema: {e}",
@@ -127,9 +135,14 @@ class GreenwebDISTFileProcessor:
             )
             return impacts
 
-        # Extract the relevant data from the json file.
-        period_from = datetime.date.fromisoformat(dist_json["report"]["reporting_period"]["from"])
-        period_to = datetime.date.fromisoformat(dist_json["report"]["reporting_period"]["to"])
+        # Extract the relevant data from the json file - validating against the schema above
+        # ensures that these fields are present and correctly formatted.
+        period_from = datetime.date.fromisoformat(
+            dist_json["report"]["reporting_period"]["from"]
+        )
+        period_to = datetime.date.fromisoformat(
+            dist_json["report"]["reporting_period"]["to"]
+        )
         if "carbon" not in dist_json["report"]["impacts"]:
             # The file is a valid DIST file, but does not include the carbon dimension.
             log_safely(
@@ -137,7 +150,7 @@ class GreenwebDISTFileProcessor:
                 self.logs,
             )
             return impacts
-        for (index, impact) in enumerate(dist_json["report"]["impacts"]["carbon"]):
+        for index, impact in enumerate(dist_json["report"]["impacts"]["carbon"]):
             pointer = f"/report/impacts/carbon/{index}"
             source_map_entry = source_map[pointer]
             categories = ", ".join(impact["categories"])
@@ -146,21 +159,22 @@ class GreenwebDISTFileProcessor:
                 result = DataPoint(
                     file=self.file_url,
                     context=f"{pointer} (line: {source_map_entry.value_start.line + 1})",
-                    name = categories,
-                    short_code = categories,
-                    start_date= period_from,
-                    end_date= period_to,
-                    value = impact["value"],
-                    unit = impact["unit"],
+                    name=categories,
+                    short_code=categories,
+                    start_date=period_from,
+                    end_date=period_to,
+                    value=impact[
+                        "value"
+                    ],  # The schema check above enforces that this will always be numeric
+                    unit=impact["unit"],
+                    notes=impact.get("notes"),
                 )
             else:
                 # The impact value is null - this is reported as an unmeasured value, and we include the notes field if present for explanation.
                 result = NoMatchingDatapointsError(
-                    datapoint_short_code = categories,
+                    datapoint_short_code=categories,
                     datapoint_readable_label=categories,
-                    message = impact.get("notes", "-")
+                    message=impact.get("notes", "-"),
                 )
             impacts.append(result)
         return impacts
-
-

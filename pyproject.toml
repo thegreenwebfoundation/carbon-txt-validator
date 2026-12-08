@@ -15,6 +15,7 @@ classifiers = ["License :: OSI Approved :: Apache Software License"]
 dependencies = [
     "dnspython>=2.8.0",
     "httpx>=0.28.1",
+    "jsonschema[format-nongpl]>=4.26.0",
     "pluggy>=1.6.0",
     "pydantic-extra-types>=2.11.1",
     "rich>=15.0.0",
