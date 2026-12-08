@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dist.greenweb.org/schema/dist/dist-v0.0.1.json",
+  "title": "Digital Impacts Schema and Taxonomy (DIST) v0.0.1",
+  "description": "A single-file schema for reporting the impacts of a technology estate across multiple dimensions. Each impact is recorded as an individual entry in the impacts array, allowing reporting at any level of granularity from a single top-level dimension figure down to a specific technology category.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "The URL to the JSON schema file for the version of DIST you are using"
+    },
+    "organization": {
+      "type": "object",
+      "description": "The reporting organization.",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the reporting organization.",
+          "examples": ["The Green Web Foundation"]
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief description of the organization, it's purpose and role, and  its technology estate.",
+          "examples": [
+            "The Green Web Foundation is a non-profit organization working towards a fossil-free internet by 2030."
+          ]
+        },
+        "open_corporates_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Open Corporates URL for the reporting organization, providing a verifiable corporate identity.",
+          "examples": ["https://opencorporates.com/companies/gb/12345678"]
+        },
+        "country": {
+          "type": "string",
+          "description": "A valid [3-digit ISO 3166 alpha-3 country code](https://www.iso.org/obp/ui/#search) for the country of registration of this organization",
+          "pattern": "^[A-Z]{3}$",
+          "examples": ["GBR", "NLD", "ESP"]
+        },
+        "sector": {
+          "type": "string",
+          "description": "Primary sector, according to the [SNA 2008](https://unstats.un.org/unsd/nationalaccount/sna.asp) / [ESA 2010](https://ec.europa.eu/eurostat/web/esa-2010) standard categories for national accounting.",
+          "enum": [
+            "non_financial_corporation",
+            "financial_corporation",
+            "government",
+            "non_profit",
+            "household"
+          ]
+        },
+        "industries": {
+          "type": "array",
+          "description": "Industrial sector according to the [ISICv5](https://unstats.un.org/unsd/classifications/Econ/isic) / [NACE](https://ec.europa.eu/eurostat/web/nace) categories. These can be a general section e.g. `\"K\"` (Telecommunications, computer programming, consultancy, computing infrastructure, and other information service activities), a division within that section, e.g. `\"K62\"` (Computer programming, consultancy and related activities), or a more specific class within that division, e.g. `\"K6211\"` (Development of video games, video game software, and video game software tools). The full classification is available at the ISIC link above.",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-U][0-9]{2,4}$|^[A-U]$"
+          },
+          "examples": ["A", "B01", "C104", "D3530", "K", "K62", "K6211"]
+        },
+        "activity_description": {
+          "type": "string",
+          "description": "A text description of the activities the organization carries out. This may supplement the \"sector\" and \"industries\" fields with additional details,, or be used instead of them.",
+          "examples": [
+            "Technology development, policy analysis and advocacy",
+            "Development of web applications and services",
+            "Provision of cloud services"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "enum": ["0-9", "10-19", "20-49", "50-249", "250+"],
+          "description": "Employee count range, based on [Eurostat employment size classes](https://ec.europa.eu/eurostat/databrowser/view/SBS_SC_IND_R2/default/table?lang=en)."
+        }
+      },
+      "required": ["name"]
+    },
+    "report": {
+      "type": "object",
+      "description": "A single impacts report covering a defined period.",
+      "additionalProperties": false,
+      "properties": {
+        "reporting_unit": {
+          "type": "string",
+          "description": "Organisational unit this report covers.",
+          "examples": ["Global Operations", "Cloud Platform", "Product X"]
+        },
+        "reporting_period": {
+          "type": "object",
+          "description": "The period over which impacts were measured or estimated, as ISO8601 format dates (YYYY-MM-DD).",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date",
+              "examples": ["2026-01-01"]
+            },
+            "to": {
+              "type": "string",
+              "format": "date",
+              "examples": ["2026-12-31"]
+            }
+          },
+          "required": ["from", "to"]
+        },
+        "verification": {
+          "type": "string",
+          "enum": ["self_reported", "peer_reviewed", "independently_verified"],
+          "description": "The level of verification applied to this report: `self_reported` if no independent verification has been carried out, `peer_reviewed` if the figures and methodology have been verified by independent, informal peer review, or `independently verified` if the impacts have been formally audited, validated, or certified by a third party."
+        },
+        "verifier": {
+          "type": "object",
+          "description": "Verifying organization. Required when verification is 'independently_verified'.",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The name of the verifying organization"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "description": "URL of the verifying organization"
+            }
+          },
+          "required": ["name"]
+        },
+        "impacts": {
+          "type": "object",
+          "description": "Individual impact measurements, organised by particular impact dimension being measured. Each dimension is optional - the absence of a dimension implies that that dimension has not been measured, not that no impact exists. For the moment DIST supports only the 'carbon' dimension - in future versions, other impacts such as 'water', 'energy', and 'health' will be added, once measurement methodology for each of these has been settled upon.",
+          "properties": {
+            "carbon": {
+              "type": "array",
+              "description": "Array of individual co2e impact measurements. Each entry reports a single quantifiable impact. Report at whatever granularity you have data for. The absence of a category does not imply that the impact of that category is 0, but that no measurement is available. Categories with a 0 impact should be explicitly listed",
+              "items": {
+                "$ref": "#/$defs/impact"
+              }
+            }
+          }
+        }
+      },
+      "required": ["reporting_period", "verification", "impacts"]
+    }
+  },
+  "required": ["$schema", "organization", "report"],
+  "$defs": {
+    "impact": {
+      "type": "object",
+      "description": "A single impact measurement.",
+      "additionalProperties": false,
+      "properties": {
+        "categories": {
+          "type": "array",
+          "description": "Array of category identiers from the [DIST taxonomy](https://dist.greenweb.org/taxonomy).",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "upstream:software",
+              "upstream:employee_hardware",
+              "upstream:network_hardware",
+              "upstream:server_and_storage_hardware",
+              "upstream:content_and_data",
+              "operational:direct:employee_devices",
+              "operational:direct:networking",
+              "operational:direct:servers_and_storage",
+              "operational:direct:generators",
+              "operational:indirect:cloud_services",
+              "operational:indirect:saas",
+              "operational:indirect:managed_services",
+              "downstream:end_user_devices",
+              "downstream:network_data_transfer"
+            ]
+          }
+        },
+        "value": {
+          "type": ["number", "null"],
+          "description": "The measured or estimated impact value. An explicit `null` here indidates that an impact exists, but could not be measured, and therefore should be interpreted as 'unknown', rather than 'zero'."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit of measurement of the value.",
+          "examples": [
+            "kgCO2e",
+            "kWh",
+            "litres",
+            "m3",
+            "kg",
+            "hectares",
+            "years"
+          ]
+        },
+        "methodology_description": {
+          "type": "string",
+          "description": "Human-readable description of the methodology used to calculate this value.",
+          "examples": [
+            "Cloud Carbon Footprinting tool",
+            "Manufacturer LCA data",
+            "WRI Aqueduct water stress assessment"
+          ]
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "const": "high",
+              "description": "Calculations that use real, device-specific primary data (manufacturer Product Carbon Footprint datasheets, actual usage data) with a clear, documented methodology count as high confidence numbers."
+            },
+            {
+              "const": "medium",
+              "description": "Medium confidence measurements also follow a documented methodology, and make clear any assumptions which go into their calculation, but may rely on generalisations or estimates where real product-level data is unavailable."
+            },
+            {
+              "const": "low",
+              "description": "Low confidence measurements are those which result from larger assumptions or estimates, or from a less robust methodology. This might include stacking models (using one estimate as input to another estimation model), using very uncertain sources of data, or using proxies - taking data from one provider as an estimate for the impact of another."
+            }
+          ],
+          "description": "Confidence in the reported value, this can be classified as low, medium, or high, depending on the specific methodology used, following the [guidelines on confidence](https://dist.greenweb.org/schema/confidence)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Supporting notes: assumptions, scope boundaries, limitations, or anything a reader needs to interpret this value correctly."
+        },
+        "data_sources": {
+          "type": "array",
+          "description": "References to data sources used (URLs, document names, database identifiers).",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["categories", "value", "unit"]
+    }
+  }
+}

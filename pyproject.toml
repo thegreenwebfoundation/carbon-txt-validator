@@ -15,6 +15,7 @@ classifiers = ["License :: OSI Approved :: Apache Software License"]
 dependencies = [
     "dnspython>=2.8.0",
     "httpx>=0.28.1",
+    "jsonschema[format-nongpl]>=4.26.0",
     "pluggy>=1.6.0",
     "pydantic-extra-types>=2.11.1",
     "rich>=15.0.0",
@@ -43,8 +44,12 @@ ai_model_cards = [
     "mistletoe>=1.6.0",
 ]
 
+dist = [
+  "json-source-map>=1.0.5",
+  "jsonschema>=4.26.0"
+]
 
-all = ["carbon-txt[csrd,web,ai_model_cards]"]
+all = ["carbon-txt[csrd,web,ai_model_cards,dist]"]
 
 [project.scripts]
 carbon-txt = "carbon_txt.cli:app"
