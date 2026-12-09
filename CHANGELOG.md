@@ -10,6 +10,11 @@ Fixed, Changed, Added, Removed, Fixed, Security
 
 ## Unreleased
 
+## [0.0.34]
+
+### fixed
+ - Deployment process is now triggered by a pypi release to keep the hosted API in sync.
+
 ## [0.0.33]
 
 ### Fixed
