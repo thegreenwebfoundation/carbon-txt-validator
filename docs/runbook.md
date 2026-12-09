@@ -18,6 +18,23 @@ It also sets up a systemd service to run the service behind a reverse proxy serv
 
 This playbook is designed to be run from a developer's server, or as part of an internally managed github action.
 
+This playbook is run automatically whenever a new release is created in the github repository.
+
+To cut a new release, follow the following checklist:
+
+# Creating a release:
+
+ - Merge all the changes you want to release to the `main` branch.
+ - Increment the version number in `pyproject.toml`
+ - run `uv sync` to ensure the version number is up to date in the lockfile
+ - Ensure `CHANGELOG.md` is up to date for the new release.
+ - Make a 'version bump' commit, mentioning the new version number in the commit message, and push to `main`.
+ - create a git tag with `git tag v${VERSION_NMBER}`  (for instance `git tag v0.33`)
+ - `git push --tags`
+ - Go to the repository homepage on github, and follow the instructions to create a new release from the tag you just pushed. Use the relevant section of the changelog as the release notes.
+ - Once your release is published, it will be deployed to production and pushed to pypi automaitically.
+
+
 ### Deployment
 
 

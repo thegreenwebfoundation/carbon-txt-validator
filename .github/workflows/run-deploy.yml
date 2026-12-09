@@ -1,9 +1,8 @@
 name: Deploy latest version of API service to production
 
 on:
-  push:
-    branches:
-      - prod
+  release:
+    types: [published]
 
 defaults:
   run:
@@ -12,6 +11,7 @@ defaults:
 
 jobs:
   deploy:
+    if: ${{ !github.event.release.prerelease }}
     environment: prod
     timeout-minutes: 10
     runs-on: ubuntu-latest
@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }
 
       - name: Use turnstyle to serialise deploys
         uses: softprops/turnstyle@v2.3.2
@@ -41,7 +43,7 @@ jobs:
           CARBON_TXT_API_DJANGO_SETTINGS_MODULE: ${{ secrets.CARBON_TXT_API_DJANGO_SETTINGS_MODULE }}
           CARBON_TXT_API_SENTRY_DSN: ${{ secrets.CARBON_TXT_API_SENTRY_DSN }}
           CARBON_TXT_API_PORT: ${{ secrets.CARBON_TXT_API_PORT }}
-          CARBON_TXT_API_GIT_BRANCH: prod
+          CARBON_TXT_API_GIT_BRANCH: ${{ github.event.release.tag_name }}
           CARBON_TXT_API_SERVICE_NAME: carbon_txt_api
           CARBON_TXT_API_HOSTNAME: carbon-txt-api.greenweb.org
           CARBON_TXT_GWF_SHARED_SECRET: ${{ secrets.CARBON_TXT_GWF_SHARED_SECRET }}
