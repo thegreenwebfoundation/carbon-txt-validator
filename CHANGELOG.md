@@ -10,6 +10,11 @@ Fixed, Changed, Added, Removed, Fixed, Security
 
 ## Unreleased
 
+## [0.0.35]
+
+### Fixed
+ - Fixed a regression in the github deploy workflow
+
 ## [0.0.34]
 
 ### fixed
