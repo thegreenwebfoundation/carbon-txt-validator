@@ -20,7 +20,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }
+          ref: ${{ github.event.release.tag_name }}
 
       - name: Use turnstyle to serialise deploys
         uses: softprops/turnstyle@v2.3.2
