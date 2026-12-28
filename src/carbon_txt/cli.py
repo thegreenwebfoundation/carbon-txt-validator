@@ -45,7 +45,9 @@ def _plugins_from_env() -> tuple[list[str] | None, str | None]:
 
 
 def create_validator(
-    plugins_dir: str | None, active_plugins: list[str] | None
+    plugins_dir: str | None,
+    active_plugins: list[str] | None,
+    user_agent: str | None = None,
 ) -> validators.CarbonTxtValidator:
     """
     Return a CarbonTxtValidator instance with the given `plugins_dir` and `active_plugins` values set
@@ -60,7 +62,7 @@ def create_validator(
         plugins_dir = env_plugins_dir
 
     validator = validators.CarbonTxtValidator(
-        plugins_dir=plugins_dir, active_plugins=active_plugins
+        plugins_dir=plugins_dir, active_plugins=active_plugins, http_user_agent=user_agent
     )
     return validator
 
@@ -91,8 +93,13 @@ def validate_domain(
     plugins_dir: str = typer.Option(
         None, "--plugins-dir", help="path to optional plugin directory"
     ),
+    user_agent: str | None = typer.Option(
+        None, "--user-agent", help="User-Agent header for HTTP requests"
+    ),
 ):
-    validator = create_validator(plugins_dir=plugins_dir, active_plugins=None)
+    validator = create_validator(
+        plugins_dir=plugins_dir, active_plugins=None, user_agent=user_agent
+    )
     validation_results = validator.validate_domain(domain)
     carbon_txt_file = validation_results.result
 
@@ -123,8 +130,13 @@ def validate_file(
     django_settings: str = typer.Option(
         None, "--django-settings", "-ds", help="path to Django settings module"
     ),
+    user_agent: str | None = typer.Option(
+        None, "--user-agent", help="User-Agent header for HTTP requests"
+    ),
 ):
-    validator = create_validator(plugins_dir=plugins_dir, active_plugins=None)
+    validator = create_validator(
+        plugins_dir=plugins_dir, active_plugins=None, user_agent=user_agent
+    )
     if file_path == "-":
         content = typer.get_text_stream("stdin").read()
         validation_results = validator.validate_contents(content)

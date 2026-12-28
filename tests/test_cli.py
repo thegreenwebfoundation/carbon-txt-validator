@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from typer.testing import CliRunner
 
 from carbon_txt.cli import app  # type: ignore
@@ -11,6 +12,18 @@ class TestCLI:
     """
     Test our CLI commands RETURN WHT WE
     """
+
+    @pytest.mark.parametrize("command", ["domain", "file"])
+    def test_user_agent(
+        self, command, mocked_carbon_txt_domain, mocked_carbon_txt_url, httpx_mock
+    ):
+        target = mocked_carbon_txt_domain if command == "domain" else mocked_carbon_txt_url
+        agent = "Audit Tool/1.0"
+        result = runner.invoke(app, ["validate", command, target, "--user-agent", agent])
+        assert result.exit_code == 0
+        requests = httpx_mock.get_requests()
+        assert requests
+        assert all(req.headers["User-Agent"] == agent for req in requests)
 
     def test_lookup_domain(self, mocked_carbon_txt_domain):
         """
