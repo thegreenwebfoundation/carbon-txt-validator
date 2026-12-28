@@ -1,6 +1,8 @@
 import html.parser
 import logging
+import re
 import tomllib as toml
+from datetime import date
 
 import pydantic
 from structlog import get_logger
@@ -18,6 +20,10 @@ class HTMLValidator(html.parser.HTMLParser):
     def __init__(self):
         super().__init__()
         self.errors = []
+        self.has_element = False
+
+    def handle_starttag(self, tag, attrs):
+        self.has_element = True
 
     def error(self, message):
         self.errors.append(message)
@@ -39,6 +45,10 @@ def is_valid_html(html_string, logs=None):
     try:
         parser = HTMLValidator()
         parser.feed(html_string)
+        parser.close()
+        # HTMLParser also accepts plain text such as malformed TOML.
+        if not parser.has_element:
+            return False
 
         if parser.errors:
             if logs:
@@ -89,6 +99,25 @@ class CarbonTxtParser:
                     level=logging.WARNING,
                 )
                 raise exceptions.NotParseableTOMLButHTML(ex)
+
+            # An out-of-range month can be parsed as an integer followed
+            # by unexpected text. Only diagnose the line TOML rejected.
+            location = re.search(r"at line (\d+), column", f"{ex}")
+            if location:
+                line = str.split("\n")[int(location[1]) - 1]
+                match = re.match(
+                    r"\s*last_updated\s*=\s*(\d{4}-\d{2}-\d{2})\s*(?:#.*)?$",
+                    line,
+                )
+                if match:
+                    try:
+                        date.fromisoformat(match[1])
+                    except ValueError:
+                        message = (
+                            f"Invalid last_updated date '{match[1]}' on line {location[1]}. "
+                            "Use a valid calendar date in YYYY-MM-DD format."
+                        )
+                        raise exceptions.NotParseableTOML(message) from ex
 
             raise exceptions.NotParseableTOML(ex)
 

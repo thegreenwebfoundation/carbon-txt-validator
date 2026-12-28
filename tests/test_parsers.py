@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from carbon_txt.exceptions import NotParseableTOMLButHTML
+from carbon_txt.exceptions import NotParseableTOML, NotParseableTOMLButHTML
 from carbon_txt.parsers_toml import CarbonTxtParser
 
 parser = CarbonTxtParser()
@@ -312,3 +312,23 @@ class TestParseCarbonTxt:
                 version_0_6_carbon_txt_undefined_certification_scheme_id, logs=[]
             )
             parser.validate_as_carbon_txt(parsed, logs=[])
+
+
+@pytest.mark.parametrize("value", ["2026-28-08", "2025-02-29"])
+def test_invalid_last_updated_date(value):
+    text = f'version = "0.4"\nlast_updated = {value} # imported'
+    with pytest.raises(
+        NotParseableTOML, match=rf"last_updated.*{value}.*line 2.*YYYY-MM-DD"
+    ):
+        parser.parse_toml(text)
+
+
+def test_unrelated_toml_error_keeps_original_diagnostic():
+    with pytest.raises(NotParseableTOML) as error:
+        parser.parse_toml("broken = ?\nlast_updated = 2026-28-08")
+    assert "last_updated" not in str(error.value)
+    assert "line 1" in str(error.value)
+
+
+def test_valid_leap_day():
+    assert parser.parse_toml("last_updated = 2024-02-29")["last_updated"].day == 29
