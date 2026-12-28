@@ -156,6 +156,14 @@ Usage: carbon-txt [OPTIONS] COMMAND [ARGS]...
 
 ### Validating files on the command line
 
+Use `--user-agent` to identify your application in HTTP requests. If you omit
+this option, the validator uses its standard versioned User-Agent.
+
+```sh
+carbon-txt validate domain carbontxt.org --user-agent "Audit Tool/1.0"
+carbon-txt validate file https://carbontxt.org/carbon.txt --user-agent "Audit Tool/1.0"
+```
+
 #### Find and parse a carbon.txt file for a given domain:
 
 A key idea behind carbon.txt is that it you shouldn't need to know where a carbon.txt file is on a domain to access it - there should be conventions to follow to find the file in a series of predictable places.
